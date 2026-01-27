@@ -1,0 +1,104 @@
+import { Drone, Mission, Survey, Analytics } from '../types';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+class ApiService {
+  // Drones
+  async getDrones(): Promise<Drone[]> {
+    const res = await fetch(`${API_BASE}/drones`);
+    return res.json();
+  }
+
+  async getDrone(id: string): Promise<Drone> {
+    const res = await fetch(`${API_BASE}/drones/${id}`);
+    return res.json();
+  }
+
+  async updateDroneStatus(id: string, status: Drone['status']): Promise<Drone> {
+    const res = await fetch(`${API_BASE}/drones/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    return res.json();
+  }
+
+  // Missions
+  async getMissions(): Promise<Mission[]> {
+    const res = await fetch(`${API_BASE}/missions`);
+    return res.json();
+  }
+
+  async getMission(id: string): Promise<Mission> {
+    const res = await fetch(`${API_BASE}/missions/${id}`);
+    return res.json();
+  }
+
+  async createMission(mission: Partial<Mission>): Promise<Mission> {
+    const res = await fetch(`${API_BASE}/missions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mission)
+    });
+    return res.json();
+  }
+
+  async startMission(id: string): Promise<Mission> {
+    const res = await fetch(`${API_BASE}/missions/${id}/start`, {
+      method: 'POST'
+    });
+    return res.json();
+  }
+
+  async pauseMission(id: string): Promise<Mission> {
+    const res = await fetch(`${API_BASE}/missions/${id}/pause`, {
+      method: 'POST'
+    });
+    return res.json();
+  }
+
+  async resumeMission(id: string): Promise<Mission> {
+    const res = await fetch(`${API_BASE}/missions/${id}/resume`, {
+      method: 'POST'
+    });
+    return res.json();
+  }
+
+  async abortMission(id: string): Promise<Mission> {
+    const res = await fetch(`${API_BASE}/missions/${id}/abort`, {
+      method: 'POST'
+    });
+    return res.json();
+  }
+
+  async deleteMission(id: string): Promise<void> {
+    await fetch(`${API_BASE}/missions/${id}`, {
+      method: 'DELETE'
+    });
+  }
+
+  // Surveys
+  async getSurveys(filters?: Record<string, string>): Promise<Survey[]> {
+    const params = new URLSearchParams(filters);
+    const res = await fetch(`${API_BASE}/surveys?${params}`);
+    return res.json();
+  }
+
+  async getSurvey(id: string): Promise<Survey> {
+    const res = await fetch(`${API_BASE}/surveys/${id}`);
+    return res.json();
+  }
+
+  // Analytics
+  async getAnalytics(): Promise<Analytics> {
+    const res = await fetch(`${API_BASE}/analytics`);
+    return res.json();
+  }
+
+  async getFleetHealth(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/analytics/fleet-health`);
+    return res.json();
+  }
+}
+
+export const api = new ApiService();
