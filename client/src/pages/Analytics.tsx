@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FC, type ComponentType, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Activity, MapPin, Clock } from 'lucide-react';
 import { api } from '../services/api';
 import { Analytics as AnalyticsType } from '../types';
@@ -103,8 +103,17 @@ const Analytics = () => {
   );
 };
 
-const MetricCard = ({ icon: Icon, label, value, color }: any) => {
-  const colorClasses = {
+type MetricCardColor = 'tactical' | 'warning' | 'blue';
+
+interface MetricCardProps {
+  icon: ComponentType<{ className?: string }>;
+  label: string;
+  value: ReactNode;
+  color: MetricCardColor;
+}
+
+const MetricCard: FC<MetricCardProps> = ({ icon: Icon, label, value, color }) => {
+  const colorClasses: Record<MetricCardColor, string> = {
     tactical: 'text-tactical-400',
     warning: 'text-warning-400',
     blue: 'text-blue-400'
