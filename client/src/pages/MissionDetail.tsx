@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MapContainer, TileLayer, Marker, Polyline, Popup } from 'react-leaflet';
-import { ArrowLeft, Play, Pause, Square } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '../services/api';
 import { Mission, Drone } from '../types';
 import { wsService } from '../services/websocket';

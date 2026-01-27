@@ -66,11 +66,11 @@ const Fleet = () => {
 
       {/* Filter Tabs */}
       <div className="flex gap-4 mb-8 overflow-x-auto">
-        <FilterTab label="All Units" value="all" active={filter === 'all'} onClick={() => setFilter('all')} count={drones.length} />
-        <FilterTab label="Available" value="available" active={filter === 'available'} onClick={() => setFilter('available')} count={drones.filter(d => d.status === 'available').length} />
-        <FilterTab label="In Mission" value="in-mission" active={filter === 'in-mission'} onClick={() => setFilter('in-mission')} count={drones.filter(d => d.status === 'in-mission').length} />
-        <FilterTab label="Charging" value="charging" active={filter === 'charging'} onClick={() => setFilter('charging')} count={drones.filter(d => d.status === 'charging').length} />
-        <FilterTab label="Maintenance" value="maintenance" active={filter === 'maintenance'} onClick={() => setFilter('maintenance')} count={drones.filter(d => d.status === 'maintenance').length} />
+        <FilterTab label="All Units" active={filter === 'all'} onClick={() => setFilter('all')} count={drones.length} />
+        <FilterTab label="Available" active={filter === 'available'} onClick={() => setFilter('available')} count={drones.filter(d => d.status === 'available').length} />
+        <FilterTab label="In Mission" active={filter === 'in-mission'} onClick={() => setFilter('in-mission')} count={drones.filter(d => d.status === 'in-mission').length} />
+        <FilterTab label="Charging" active={filter === 'charging'} onClick={() => setFilter('charging')} count={drones.filter(d => d.status === 'charging').length} />
+        <FilterTab label="Maintenance" active={filter === 'maintenance'} onClick={() => setFilter('maintenance')} count={drones.filter(d => d.status === 'maintenance').length} />
       </div>
 
       {/* Drones Grid */}
@@ -89,7 +89,7 @@ const Fleet = () => {
   );
 };
 
-const FilterTab = ({ label, value, active, onClick, count }: any) => {
+const FilterTab = ({ label, active, onClick, count }: any) => {
   return (
     <button
       onClick={onClick}

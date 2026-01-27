@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Calendar, MapPin, Clock, Image } from 'lucide-react';
+import { Calendar, MapPin, Clock, Image } from 'lucide-react';
 import { api } from '../services/api';
 import { Survey } from '../types';
 
