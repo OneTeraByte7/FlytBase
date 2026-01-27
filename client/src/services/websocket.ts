@@ -2,7 +2,7 @@ import { WebSocketMessage } from '../types';
 
 class WebSocketService {
   private ws: WebSocket | null = null;
-  private reconnectTimeout: NodeJS.Timeout | null = null;
+  private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   private listeners: Map<string, Set<(data: any) => void>> = new Map();
 
   connect() {
