@@ -1,0 +1,128 @@
+# Node dependencies
+node_modules/
+server/node_modules/
+client/node_modules
+
+# Builds
+dist/
+build/
+.vite/
+out/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Environment variables
+.env
+.env.*
+env.local
+
+# Coverage
+coverage/
+coverage-final.json
+nyc_output/
+
+# TypeScript
+*.tsbuildinfo
+
+# VS Code
+.vscode/
+
+# IDEs
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Mac-specific
+.AppleDouble
+.LSOverride
+
+# Windows image file caches
+ehthumbs.db
+Desktop.ini
+
+# Temporary folders
+.cache/
+tmp/
+temp/
+
+# Yarn
+.pnp.cjs
+.pnp.js
+
+# npm package lock (optional: keep if you want lockfile in repo)
+# package-lock.json
+
+# Vite / dev server
+.vite/
+dist/
+
+# Local env for editor or tools
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Data directories
+data/
+
+# Server and client specific
+client/dist/
+client/.vite/
+client/node_modules/
+server/node_modules/
+server/logs/
+
+# Misc
+*.tgz
+*.local
+*.cache
+.DS_Store
+
+# JetBrains
+.idea/
+
+# lock files created by package managers - ignore pnpm store
+.pnp/
+
+# Sensitive files and local data (do NOT push)
+# Local environment and secrets
+client/.env
+server/.env
+*.secret
+secrets.*
+credentials.json
+credentials/
+
+# Server data and local databases
+server/data/
+server/data/*.db
+server/data/*.sqlite
+server/data/*.json
+server/db.sqlite
+
+# TLS / private keys
+*.key
+*.pem
+
+# Misc local-only files
+.secret
+local-credentials.json
+.vscode/settings.json
