@@ -8,6 +8,7 @@ import MissionDetail from './pages/MissionDetail';
 import CreateMission from './pages/CreateMission';
 import Surveys from './pages/Surveys';
 import Analytics from './pages/Analytics';
+import PredictiveMaintenance from './pages/PredictiveMaintenance';
 import { wsService } from './services/websocket';
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
           <Route path="missions/:id" element={<MissionDetail />} />
           <Route path="surveys" element={<Surveys />} />
           <Route path="analytics" element={<Analytics />} />
+          <Route path="maintenance" element={<PredictiveMaintenance />} />
         </Route>
       </Routes>
     </BrowserRouter>

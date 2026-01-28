@@ -99,6 +99,30 @@ class ApiService {
     const res = await fetch(`${API_BASE}/analytics/fleet-health`);
     return res.json();
   }
+
+  // Machine Learning
+  async getPredictiveMaintenance(): Promise<any> {
+    const res = await fetch(`${API_BASE}/ml/predictive-maintenance`);
+    return res.json();
+  }
+
+  async getFlightOptimization(area: any, overlap: number, coverageRequirement?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/ml/flight-optimization`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ area, overlap, coverageRequirement })
+    });
+    return res.json();
+  }
+
+  async compareFlightParams(userParams: any, area: any, overlap: number): Promise<any> {
+    const res = await fetch(`${API_BASE}/ml/flight-optimization/compare`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userParams, area, overlap })
+    });
+    return res.json();
+  }
 }
 
 export const api = new ApiService();
