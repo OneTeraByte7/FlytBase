@@ -118,6 +118,9 @@ server/data/*.sqlite
 server/data/*.json
 server/db.sqlite
 
+# Keep the DB adapter code tracked (store.js is source, not local data)
+!server/data/store.js
+
 # TLS / private keys
 *.key
 *.pem
