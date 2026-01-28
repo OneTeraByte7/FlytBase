@@ -271,8 +271,11 @@ function simulateMissionProgress(mission) {
         return;
       }
 
-      let progress = (current.progress || 0) + Math.random() * 3;
-      let elapsed = (current.elapsed_time || 0) + 0.5;
+      // Coerce DB-returned values (which may be strings) to numbers to avoid string concatenation
+      const curProgress = Number(current.progress) || 0;
+      const curElapsed = Number(current.elapsed_time) || 0;
+      let progress = curProgress + Math.random() * 3;
+      let elapsed = curElapsed + 0.5;
 
       const updates = { progress, elapsed_time: elapsed };
 

@@ -1,100 +1,120 @@
 # Garud Netram — Drone Survey Management (Demo)
 
-This repository is a demo Drone Survey Management system (frontend + backend) intended for evaluation and hosting on platforms like Vercel (frontend) and Render (backend).
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D16-brightgreen)](https://nodejs.org/)
+[![Vite](https://img.shields.io/badge/vite-4.x-blueviolet)](https://vitejs.dev/)
+[![React](https://img.shields.io/badge/react-18.x-blue)](https://reactjs.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres-lightgrey)](https://supabase.com/)
+[![Docker Compose](https://img.shields.io/badge/docker--compose-ready-blue)](https://docs.docker.com/compose/)
+
+Lightweight demo for managing drone surveys, missions and predictive maintenance. Frontend is a React + Vite app (in `client/`) and backend is an Express API with WebSocket support, ML heuristics, and Postgres (Supabase) integration (in `server/`).
 
 Contents
-- `client/` — React + Vite frontend
-- `server/` — Express backend with WebSocket, ML heuristics and in-memory data store
+- `client/` — React + Vite frontend (TypeScript)
+- `server/` — Node.js (ESM) Express backend, WebSocket server, ML heuristics, DB helpers
+- `server/supabase_schema.sql` — SQL to provision demo tables and seed data for Supabase/Postgres
+- `docker-compose.yml`, `Dockerfile.client`, `Dockerfile.server` — example container configuration
 
-Quick start (local)
+Features
+- Fleet and mission management (create/start/pause/abort)
+- Survey ingestion and analytics (coverage, distance, flight hours)
+- Predictive maintenance heuristics (demo ML module)
+- Real-time mission updates via WebSocket
 
-1. Start the backend
+Prerequisites
+- Node.js 16+ and npm
+- (Optional) Docker & Docker Compose
+- (Optional) Supabase project or Postgres database if you want persistence
+
+Quick start (local, development)
+
+1) Backend
 
 ```bash
 cd server
 npm install
+# Create a .env file in server/ with SUPABASE_CONNECTION_STRING or DATABASE_URL if using Postgres
+# Then run the server (dev)
 npm run start
-# server listens on $PORT (default 5000)
+# Server listens on $PORT (default 5000)
 ```
 
-2. Start the frontend (dev)
+2) Frontend (dev)
 
 ```bash
 cd client
 npm install
 npm run dev
+# Frontend dev server runs on http://localhost:3000 by default
 ```
 
 Environment variables
+
 - Frontend (`client`):
-  - `VITE_API_URL` — base URL for API (e.g. `https://api.example.com/api`)
-  - `VITE_WS_URL` — websocket URL (e.g. `wss://api.example.com`)
+  - `VITE_API_URL` — base API URL (e.g. `http://localhost:5000/api`)
+  - `VITE_WS_URL` — websocket URL (e.g. `ws://localhost:5000`)
 
 - Backend (`server`):
-  - `PORT` — port to listen on (Render will set this)
+  - `PORT` — port to listen on (default 5000)
+  - `SUPABASE_CONNECTION_STRING` or `DATABASE_URL` — Postgres connection string when using Supabase
+  - `SUPABASE_URL` and `SUPABASE_ANON_KEY` are optional if you integrate Supabase client-side
 
-Deployment
+Database (Supabase/Postgres)
+- A provisioning SQL file is included: [server/supabase_schema.sql](server/supabase_schema.sql). Run it in the Supabase SQL editor or against your Postgres instance.
 
-- Vercel (frontend)
-  - Set project root to `client/`.
-  - Build command: `npm run build`.
-  - Output directory: `dist`.
-  - Set `VITE_API_URL` (point to your backend URL) and `VITE_WS_URL` in Vercel Environment Variables.
+API Endpoints (overview)
+- GET `/api/drones` — list drones
+- GET `/api/drones/:id` — get drone
+- PATCH `/api/drones/:id` — update drone fields (battery, status, location)
+- GET `/api/missions` — list missions
+- GET `/api/missions/:id` — mission detail
+- POST `/api/missions` — create mission (body: mission payload)
+- POST `/api/missions/:id/start|pause|resume|abort` — control mission lifecycle
+- GET `/api/surveys` — list surveys
+- GET `/api/analytics` — aggregated analytics
+- GET `/api/ml/predictive-maintenance` — fleet maintenance predictions
 
-- Render (backend)
-  - Create a Web Service, connect the repo, set the build/start commands:
-    - Build command: none (server is pure Node)
-    - Start command: `npm start`
-  - Ensure the service root is `server/` (or use a Render service per subfolder).
-  - Render will set `PORT` automatically.
-
-Docker (optional)
-
-There are example Dockerfiles for both `server/` and `client/` and a `docker-compose.yml` to run both locally.
-
-API sample
-
-Request:
-
-```bash
-curl -s http://localhost:5000/api/ml/predictive-maintenance | jq '.'
-```
-
-Sample response (trimmed):
+WebSocket messages
+- The backend broadcasts mission and drone events over WebSocket. Typical message shape:
 
 ```json
-{
-  "predictions": [
-    {
-      "droneId": "DRN-006",
-      "droneName": "Osprey Foxtrot",
-      "maintenanceScore": 88,
-      "riskLevel": "critical",
-      "riskLabel": "Critical - Schedule Now",
-      "daysUntilMaintenance": 0,
-      "nextServiceDate": "2026-01-28T00:00:00.000Z",
-      "confidence": 92,
-      "recommendations": [ ... ],
-      "metrics": { "flightHours": 412, "batteryHealth": 0, "daysSinceMaintenance": 3 }
-    }
-  ],
-  "statistics": { "total": 6, "critical": 1, "high": 2, "avgScore": 53, "urgentCount": 3 }
-}
+{ "type": "MISSION_PROGRESS_UPDATE", "data": { /* mission object */ } }
 ```
 
-Notes & Recommendations
-- This demo uses an in-memory data store (`server/data/store.js`) and simulated mission progress. For production:
-  - Replace with a persistent DB (Postgres, SQLite for small deployments).
-  - Add authentication/authorization for API endpoints.
-  - Use a pub/sub (Redis) or a hosted WebSocket service for multi-instance scaling.
-  - Add CI, tests, and monitoring.
+Development notes & server behavior
+- The server includes `server/services/db.js` — a lightweight Postgres helper used by route handlers.
+- When using Supabase/Postgres, ensure `SUPABASE_CONNECTION_STRING` is set and URL-encoded if the password contains special characters.
+- The project ships a demo ML predictor at `server/ml/predictivemaintenance.js` which returns a stable shape for the frontend.
 
-What I changed for deployment readiness
-- Added site title `Garud Netram` in the frontend HTML and layout.
-- Added ML endpoint improvements to produce richer predictive maintenance data.
-- Added Dockerfile examples and `docker-compose.yml` for local integration (see repo).
+Docker & Deployment
+- Example Dockerfiles are provided for both frontend and backend. A `docker-compose.yml` can start the stack locally.
+- Frontend: build and deploy to Vercel or Netlify; set `VITE_API_URL` and `VITE_WS_URL` in the hosting env.
+- Backend: deploy to Render, Fly, or Heroku (set `PORT` and DB credentials).
 
-If you want, I can:
-- Add a `README` section with hosting checklist and a sample write-up for the submission.
-- Add a small SQLite persistence layer and migration script.
-- Add a minimal authentication layer (JWT).
+Troubleshooting
+- If you see Postgres errors about JSON or numeric types, inspect the API payloads — the server normalizes JSON fields before inserting. Use the SQL file to seed initial data.
+- Common cause of DB connection issues: unencoded special characters in password — URL-encode `@`, `#`, `%`, etc.
+
+Useful commands
+
+```bash
+# Run backend locally
+cd server && npm start
+
+# Run frontend locally
+cd client && npm run dev
+
+# Apply SQL schema to Supabase (copy/paste into Supabase SQL editor)
+cat server/supabase_schema.sql
+```
+
+Contributing
+- Feel free to open issues or PRs. Suggested improvements:
+  - Add migrations and seed runner (node script)
+  - Add authentication (JWT or Supabase Auth)
+  - Harden ML heuristics and add tests
+
+License
+- MIT — see `LICENSE` file.
+
+If you'd like, I can also add a short deployment checklist for Render + Vercel, or create a small migration/seed script to run the SQL automatically.
