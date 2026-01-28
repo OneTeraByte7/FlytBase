@@ -2,6 +2,7 @@
 ![alt text](banner.png)
  Lightweight demo for scheduling, running, and analyzing drone missions and surveys.
 
+## Live Website Link : https://flyt-base-drab.vercel.app/
  Repository layout
  - `client/` — React + Vite frontend (TypeScript, Tailwind)
  - `server/` — Node.js (ESM) + Express API, WebSocket server, ML demo modules
