@@ -1,5 +1,5 @@
 import express from 'express';
-import { drones } from '../data/store.js';
+import { fetchDrones } from '../data/store.js';
 import { maintenancePredictor } from '../ml/predictivemaintenance.js';
 import { flightPathOptimizer } from '../ml/flightPathOptimizer.js';
 
@@ -9,25 +9,33 @@ const router = express.Router();
 
 // Get maintenance predictions for all drones
 router.get('/predictive-maintenance', (req, res) => {
-  const predictions = maintenancePredictor.analyzeFleet(drones);
-  const statistics = maintenancePredictor.getFleetStatistics(predictions);
-  
-  res.json({
-    predictions,
-    statistics,
-    timestamp: new Date().toISOString()
-  });
+  (async () => {
+    try {
+      const drones = await fetchDrones();
+      const predictions = maintenancePredictor.analyzeFleet(drones);
+      const statistics = maintenancePredictor.getFleetStatistics(predictions);
+      res.json({ predictions, statistics, timestamp: new Date().toISOString() });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Failed to compute predictions' });
+    }
+  })();
 });
 
 // Get maintenance prediction for single drone
 router.get('/predictive-maintenance/:droneId', (req, res) => {
-  const drone = drones.find(d => d.id === req.params.droneId);
-  if (!drone) {
-    return res.status(404).json({ error: 'Drone not found' });
-  }
-  
-  const predictions = maintenancePredictor.analyzeFleet([drone]);
-  res.json(predictions[0]);
+  (async () => {
+    try {
+      const drones = await fetchDrones();
+      const drone = drones.find(d => d.id === req.params.droneId);
+      if (!drone) return res.status(404).json({ error: 'Drone not found' });
+      const predictions = maintenancePredictor.analyzeFleet([drone]);
+      res.json(predictions[0]);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Failed to compute prediction' });
+    }
+  })();
 });
 
 // Flight Path Optimization Endpoints
