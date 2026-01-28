@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { WebSocketServer } from 'ws';
@@ -7,8 +6,6 @@ import droneRoutes from './routes/drones.js';
 import missionRoutes from './routes/missions.js';
 import surveyRoutes from './routes/surveys.js';
 import analyticsRoutes from './routes/analytics.js';
-import mlRoutes from './routes/ml.js';
-import debugRoutes from './routes/debug.js';
 
 const app = express();
 const server = createServer(app);
@@ -45,8 +42,6 @@ app.use('/api/drones', droneRoutes);
 app.use('/api/missions', missionRoutes);
 app.use('/api/surveys', surveyRoutes);
 app.use('/api/analytics', analyticsRoutes);
-app.use('/api/ml', mlRoutes);
-app.use('/api/debug', debugRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'operational', timestamp: new Date().toISOString() });

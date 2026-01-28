@@ -3,23 +3,23 @@ import { fetchSurveys, fetchSurveyById } from '../services/store.js';
 
 const router = express.Router();
 
-// Get all surveys
 router.get('/', async (req, res) => {
   try {
     const { site, status, startDate, endDate } = req.query;
-    let filtered = await fetchSurveys();
-    if (site) filtered = filtered.filter(s => s.site === site);
-    if (status) filtered = filtered.filter(s => s.status === status);
-    if (startDate) filtered = filtered.filter(s => new Date(s.date) >= new Date(startDate));
-    if (endDate) filtered = filtered.filter(s => new Date(s.date) <= new Date(endDate));
-    res.json(filtered);
+    let surveys = await fetchSurveys();
+
+    if (site) surveys = surveys.filter(s => s.site === site);
+    if (status) surveys = surveys.filter(s => s.status === status);
+    if (startDate) surveys = surveys.filter(s => new Date(s.date) >= new Date(startDate));
+    if (endDate) surveys = surveys.filter(s => new Date(s.date) <= new Date(endDate));
+
+    res.json(surveys);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch surveys' });
   }
 });
 
-// Get single survey
 router.get('/:id', async (req, res) => {
   try {
     const survey = await fetchSurveyById(req.params.id);

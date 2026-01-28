@@ -1,7 +1,6 @@
 import express from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { fetchMissions, fetchDrones, fetchDroneById } from '../services/store.js';
-import { createMission, updateMission, getMissionById, deleteMission, updateDrone } from '../services/db.js';
+import { missions, drones, fetchMissions, fetchDrones, fetchDroneById, createMissionData, updateMissionData, fetchMissionById, deleteMissionData, updateDroneData } from '../services/store.js';
 import { broadcast } from '../server.js';
 
 const router = express.Router();
@@ -14,7 +13,7 @@ router.get('/', async (req, res) => {
     const mapped = missions.map(m => ({
       id: m.id,
       name: m.name,
-      droneId: m.drone_id,
+      droneId: m.drone_id || m.droneId,
       status: m.status,
       progress: Number(m.progress) || 0,
       pattern: m.pattern,
@@ -38,12 +37,12 @@ router.get('/', async (req, res) => {
 // Get single mission
 router.get('/:id', async (req, res) => {
   try {
-    const m = await getMissionById(req.params.id);
+    const m = await fetchMissionById(req.params.id);
     if (!m) return res.status(404).json({ error: 'Mission not found' });
     const mission = {
       id: m.id,
       name: m.name,
-      droneId: m.drone_id,
+      droneId: m.drone_id || m.droneId,
       status: m.status,
       progress: Number(m.progress) || 0,
       pattern: m.pattern,
@@ -83,41 +82,21 @@ router.post('/', async (req, res) => {
       progress: 0,
       pattern,
       area,
-      altitude,
-      speed,
-      overlap,
-      estimatedDuration,
-      elapsedTime: 0,
-      waypoints,
-      startTime: null,
-      parameters
-    };
+    altitude,
+    speed,
+    overlap,
+    estimatedDuration,
+    elapsedTime: 0,
+    waypoints,
+    startTime: null,
+    parameters
+  };
+  
+    missions.push(mission);
+    drone.status = 'in-mission';
 
-    const created = await createMission(mission);
-    // mark drone as in-mission
-    await updateDrone(droneId, { status: 'in-mission' });
-
-    // map created mission row to client shape
-    const createdMapped = {
-      id: created.id,
-      name: created.name,
-      droneId: created.drone_id,
-      status: created.status,
-      progress: Number(created.progress) || 0,
-      pattern: created.pattern,
-      area: created.area || created.area_json || mission.area,
-      altitude: created.altitude || created.alt,
-      speed: Number(created.speed) || mission.speed,
-      overlap: Number(created.overlap) || mission.overlap,
-      estimatedDuration: Number(created.estimated_duration) || mission.estimatedDuration,
-      elapsedTime: Number(created.elapsed_time) || 0,
-      waypoints: created.waypoints || mission.waypoints,
-      startTime: created.start_time ? new Date(created.start_time).toISOString() : mission.startTime,
-      parameters: created.parameters || mission.parameters
-    };
-
-    broadcast({ type: 'MISSION_CREATED', data: createdMapped });
-    res.status(201).json(createdMapped);
+    broadcast({ type: 'MISSION_CREATED', data: mission });
+    res.status(201).json(mission);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to create mission' });
@@ -125,96 +104,63 @@ router.post('/', async (req, res) => {
 });
 
 // Start mission
-router.post('/:id/start', async (req, res) => {
-  try {
-    const mission = await getMissionById(req.params.id);
-    if (!mission) return res.status(404).json({ error: 'Mission not found' });
-
-    const updated = await updateMission(req.params.id, { status: 'in-progress', start_time: new Date().toISOString() });
-    const mapped = {
-      id: updated.id,
-      name: updated.name,
-      droneId: updated.drone_id,
-      status: updated.status,
-      progress: Number(updated.progress) || 0,
-      pattern: updated.pattern,
-      area: updated.area || updated.area_json || null,
-      altitude: updated.altitude || updated.alt,
-      speed: Number(updated.speed) || 0,
-      overlap: Number(updated.overlap) || 0,
-      estimatedDuration: Number(updated.estimated_duration) || updated.estimatedDuration || 0,
-      elapsedTime: Number(updated.elapsed_time) || updated.elapsedTime || 0,
-      waypoints: updated.waypoints || updated.waypoints_json || [],
-      startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime || null,
-      parameters: updated.parameters || updated.params || {}
-    };
-
-    broadcast({ type: 'MISSION_STARTED', data: mapped });
-    simulateMissionProgress(updated);
-    res.json(mapped);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to start mission' });
-  }
+router.post('/:id/start', (req, res) => {
+  const mission = missions.find(m => m.id === req.params.id);
+  if (!mission) return res.status(404).json({ error: 'Mission not found' });
+  
+  mission.status = 'in-progress';
+  mission.startTime = new Date().toISOString();
+  
+  broadcast({ type: 'MISSION_STARTED', data: mission });
+  simulateMissionProgress(mission);
+  
+  res.json(mission);
 });
 
 // Pause mission
-router.post('/:id/pause', async (req, res) => {
-  try {
-    const mission = await getMissionById(req.params.id);
-    if (!mission) return res.status(404).json({ error: 'Mission not found' });
-    const updated = await updateMission(req.params.id, { status: 'paused' });
-    const mapped = { ...updated, startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime };
-    broadcast({ type: 'MISSION_PAUSED', data: mapped });
-    res.json(mapped);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to pause mission' });
-  }
+router.post('/:id/pause', (req, res) => {
+  const mission = missions.find(m => m.id === req.params.id);
+  if (!mission) return res.status(404).json({ error: 'Mission not found' });
+  
+  mission.status = 'paused';
+  broadcast({ type: 'MISSION_PAUSED', data: mission });
+  
+  res.json(mission);
 });
 
 // Resume mission
-router.post('/:id/resume', async (req, res) => {
-  try {
-    const mission = await getMissionById(req.params.id);
-    if (!mission) return res.status(404).json({ error: 'Mission not found' });
-    const updated = await updateMission(req.params.id, { status: 'in-progress' });
-    const mapped = { ...updated, startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime };
-    broadcast({ type: 'MISSION_RESUMED', data: mapped });
-    simulateMissionProgress(updated);
-    res.json(mapped);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to resume mission' });
-  }
+router.post('/:id/resume', (req, res) => {
+  const mission = missions.find(m => m.id === req.params.id);
+  if (!mission) return res.status(404).json({ error: 'Mission not found' });
+  
+  mission.status = 'in-progress';
+  broadcast({ type: 'MISSION_RESUMED', data: mission });
+  simulateMissionProgress(mission);
+  
+  res.json(mission);
 });
 
 // Abort mission
-router.post('/:id/abort', async (req, res) => {
-  try {
-    const mission = await getMissionById(req.params.id);
-    if (!mission) return res.status(404).json({ error: 'Mission not found' });
-    const updated = await updateMission(req.params.id, { status: 'aborted' });
-    // mark drone available
-    await updateDrone(updated.drone_id, { status: 'available' });
-    const mapped = { ...updated, startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime };
-    broadcast({ type: 'MISSION_ABORTED', data: mapped });
-    res.json(mapped);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to abort mission' });
-  }
+router.post('/:id/abort', (req, res) => {
+  const mission = missions.find(m => m.id === req.params.id);
+  if (!mission) return res.status(404).json({ error: 'Mission not found' });
+  
+  mission.status = 'aborted';
+  
+  const drone = drones.find(d => d.id === mission.droneId);
+  if (drone) drone.status = 'available';
+  
+  broadcast({ type: 'MISSION_ABORTED', data: mission });
+  res.json(mission);
 });
 
 // Delete mission
-router.delete('/:id', async (req, res) => {
-  try {
-    await deleteMission(req.params.id);
-    res.status(204).send();
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to delete mission' });
-  }
+router.delete('/:id', (req, res) => {
+  const index = missions.findIndex(m => m.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: 'Mission not found' });
+  
+  missions.splice(index, 1);
+  res.status(204).send();
 });
 
 // Helper functions
@@ -262,38 +208,28 @@ function calculateDuration(waypoints, speed) {
 
 function simulateMissionProgress(mission) {
   if (mission.status !== 'in-progress') return;
-
-  const interval = setInterval(async () => {
-    try {
-      const current = await getMissionById(mission.id);
-      if (!current || current.status !== 'in-progress') {
-        clearInterval(interval);
-        return;
-      }
-
-      // Coerce DB-returned values (which may be strings) to numbers to avoid string concatenation
-      const curProgress = Number(current.progress) || 0;
-      const curElapsed = Number(current.elapsed_time) || 0;
-      let progress = curProgress + Math.random() * 3;
-      let elapsed = curElapsed + 0.5;
-
-      const updates = { progress, elapsed_time: elapsed };
-
-      if (progress >= 100) {
-        progress = 100;
-        updates.progress = 100;
-        updates.status = 'completed';
-        // mark drone available
-        await updateDrone(current.drone_id, { status: 'available' });
-        clearInterval(interval);
-      }
-
-      const updated = await updateMission(mission.id, updates);
-      broadcast({ type: 'MISSION_PROGRESS_UPDATE', data: updated });
-    } catch (err) {
-      console.error('simulateMissionProgress error', err);
+  
+  const interval = setInterval(() => {
+    const missionIndex = missions.findIndex(m => m.id === mission.id);
+    if (missionIndex === -1 || missions[missionIndex].status !== 'in-progress') {
+      clearInterval(interval);
+      return;
+    }
+    
+    missions[missionIndex].progress += Math.random() * 3;
+    missions[missionIndex].elapsedTime += 0.5;
+    
+    if (missions[missionIndex].progress >= 100) {
+      missions[missionIndex].progress = 100;
+      missions[missionIndex].status = 'completed';
+      
+      const drone = drones.find(d => d.id === missions[missionIndex].droneId);
+      if (drone) drone.status = 'available';
+      
       clearInterval(interval);
     }
+    
+    broadcast({ type: 'MISSION_PROGRESS_UPDATE', data: missions[missionIndex] });
   }, 2000);
 }
 

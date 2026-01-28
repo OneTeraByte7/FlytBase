@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-// In-memory data store
+
 export const drones = [
   {
     id: 'DRN-001',
@@ -178,3 +178,56 @@ export function generateId(prefix = 'DRN') {
   const num = Math.floor(Math.random() * 900) + 100;
   return `${prefix}-${num}`;
 }
+
+// Service-style API used by routes
+export async function fetchDrones() {
+  return drones;
+}
+
+export async function fetchDroneById(id) {
+  return drones.find(d => d.id === id) || null;
+}
+
+export async function updateDroneData(id, fields) {
+  const d = drones.find(x => x.id === id);
+  if (!d) return null;
+  Object.assign(d, fields);
+  return d;
+}
+
+export async function fetchMissions() {
+  return missions;
+}
+
+export async function fetchMissionById(id) {
+  return missions.find(m => m.id === id) || null;
+}
+
+export async function createMissionData(mission) {
+  const rec = Object.assign({ id: uuidv4(), progress: 0 }, mission);
+  missions.push(rec);
+  return rec;
+}
+
+export async function updateMissionData(id, fields) {
+  const m = missions.find(x => x.id === id);
+  if (!m) return null;
+  Object.assign(m, fields);
+  return m;
+}
+
+export async function deleteMissionData(id) {
+  const idx = missions.findIndex(m => m.id === id);
+  if (idx !== -1) missions.splice(idx, 1);
+}
+
+export async function fetchSurveys() {
+  return surveys;
+}
+
+export async function fetchSurveyById(id) {
+  return surveys.find(s => s.id === id) || null;
+}
+
+export function isUsingDatabase() { return false; }
+export async function retryDatabaseConnection() { return false; }
