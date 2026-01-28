@@ -1,5 +1,7 @@
 # Garud Netram — Drone Survey Management (Demo)
 
+<img width="1024" height="369" alt="Gemini_Generated_Image_nihlpnnihlpnnihl" src="https://github.com/user-attachments/assets/20945660-5984-487f-87ab-ac4b9c1ca7c5" />
+
 This repository is a demo Drone Survey Management system (frontend + backend) intended for evaluation and hosting on platforms like Vercel (frontend) and Render (backend).
 
 Contents
