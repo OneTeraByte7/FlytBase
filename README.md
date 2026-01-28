@@ -225,6 +225,18 @@ Local dev URLs
 - Frontend (Vite dev server): `http://localhost:5173`
 - Backend API (example): `http://localhost:5000/api`
 
+Deployed URLs
+
+- Frontend (Vercel): https://flyt-base-drab.vercel.app/
+- Backend API (Render): https://flytbase-jj63.onrender.com (API base: `https://flytbase-jj63.onrender.com/api`)
+
+If you're deploying the frontend to Vercel, set these environment variables in the Vercel project settings (recommended over committing `.env.production`):
+
+- `VITE_API_URL` = `https://flytbase-jj63.onrender.com/api`
+- `VITE_WS_URL` = `wss://flytbase-jj63.onrender.com`
+
+When Vercel builds the frontend, those values are embedded into the production bundle so all API requests from the browser go to the Render backend.
+
 
 Contributing
 - Feel free to open issues or PRs. Suggested improvements:

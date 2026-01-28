@@ -53,13 +53,53 @@ export async function query(text, params) {
 
 // Convenience helpers
 export async function getDrones() {
-  const res = await query('SELECT * FROM drones ORDER BY id');
-  return res.rows;
+  try {
+    const res = await query('SELECT * FROM drones ORDER BY id');
+    return res.rows;
+  } catch (err) {
+    console.warn('DB query failed for getDrones(), attempting REST fallback:', err.code || err.message);
+    // REST fallback via Supabase REST API
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SUPABASE_KEY = process.env.SUPABASE_KEY;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/drones?select=*`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Accept: 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
+      return await res.json();
+    }
+    throw err;
+  }
 }
 
 export async function getDroneById(id) {
-  const res = await query('SELECT * FROM drones WHERE id = $1', [id]);
-  return res.rows[0];
+  try {
+    const res = await query('SELECT * FROM drones WHERE id = $1', [id]);
+    return res.rows[0];
+  } catch (err) {
+    console.warn('DB query failed for getDroneById(), attempting REST fallback:', err.code || err.message);
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SUPABASE_KEY = process.env.SUPABASE_KEY;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/drones?id=eq.${encodeURIComponent(id)}&select=*`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Accept: 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
+      const rows = await res.json();
+      return rows[0];
+    }
+    throw err;
+  }
 }
 
 export async function updateDrone(id, fields) {
@@ -73,13 +113,52 @@ export async function updateDrone(id, fields) {
 }
 
 export async function getMissions() {
-  const res = await query('SELECT * FROM missions ORDER BY id');
-  return res.rows;
+  try {
+    const res = await query('SELECT * FROM missions ORDER BY id');
+    return res.rows;
+  } catch (err) {
+    console.warn('DB query failed for getMissions(), attempting REST fallback:', err.code || err.message);
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SUPABASE_KEY = process.env.SUPABASE_KEY;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/missions?select=*`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Accept: 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
+      return await res.json();
+    }
+    throw err;
+  }
 }
 
 export async function getMissionById(id) {
-  const res = await query('SELECT * FROM missions WHERE id = $1', [id]);
-  return res.rows[0];
+  try {
+    const res = await query('SELECT * FROM missions WHERE id = $1', [id]);
+    return res.rows[0];
+  } catch (err) {
+    console.warn('DB query failed for getMissionById(), attempting REST fallback:', err.code || err.message);
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SUPABASE_KEY = process.env.SUPABASE_KEY;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/missions?id=eq.${encodeURIComponent(id)}&select=*`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Accept: 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
+      const rows = await res.json();
+      return rows[0];
+    }
+    throw err;
+  }
 }
 
 export async function createMission(mission) {
@@ -190,11 +269,50 @@ export async function deleteMission(id) {
 }
 
 export async function getSurveys() {
-  const res = await query('SELECT * FROM surveys ORDER BY id');
-  return res.rows;
+  try {
+    const res = await query('SELECT * FROM surveys ORDER BY id');
+    return res.rows;
+  } catch (err) {
+    console.warn('DB query failed for getSurveys(), attempting REST fallback:', err.code || err.message);
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SUPABASE_KEY = process.env.SUPABASE_KEY;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/surveys?select=*`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Accept: 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
+      return await res.json();
+    }
+    throw err;
+  }
 }
 
 export async function getSurveyById(id) {
-  const res = await query('SELECT * FROM surveys WHERE id = $1', [id]);
-  return res.rows[0];
+  try {
+    const res = await query('SELECT * FROM surveys WHERE id = $1', [id]);
+    return res.rows[0];
+  } catch (err) {
+    console.warn('DB query failed for getSurveyById(), attempting REST fallback:', err.code || err.message);
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SUPABASE_KEY = process.env.SUPABASE_KEY;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/surveys?id=eq.${encodeURIComponent(id)}&select=*`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Accept: 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
+      const rows = await res.json();
+      return rows[0];
+    }
+    throw err;
+  }
 }
