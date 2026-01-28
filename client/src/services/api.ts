@@ -142,13 +142,22 @@ class ApiService {
 
   // Machine Learning
   async getPredictiveMaintenance(): Promise<any> {
-    const res = await fetch(`${API_BASE}/ml/predictive-maintenance`);
-    const data = await res.json().catch(() => null);
-    if (!data) {
-      console.error('getPredictiveMaintenance: unexpected response', data);
-      return null;
+    try {
+      const res = await fetch(`${API_BASE}/ml/predictive-maintenance`);
+      if (!res.ok) {
+        console.warn('getPredictiveMaintenance: non-OK response', res.status);
+        return { predictions: [], statistics: null };
+      }
+      const data = await res.json().catch(() => null);
+      if (!data) {
+        console.warn('getPredictiveMaintenance: failed to parse JSON');
+        return { predictions: [], statistics: null };
+      }
+      return data;
+    } catch (err) {
+      console.warn('getPredictiveMaintenance: network/error', err);
+      return { predictions: [], statistics: null };
     }
-    return data;
   }
 
   async getFlightOptimization(area: any, overlap: number, coverageRequirement?: string): Promise<any> {

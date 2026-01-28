@@ -127,9 +127,13 @@ const PredictiveMaintenance = () => {
 
       {/* Predictions List */}
       <div className="space-y-6">
-        {predictions.map((prediction, idx) => (
-          <PredictionCard key={prediction.droneId} prediction={prediction} delay={idx * 0.05} />
-        ))}
+        {predictions.length === 0 ? (
+          <div className="p-6 bg-concrete-900 rounded text-concrete-400">No maintenance predictions available.</div>
+        ) : (
+          predictions.map((prediction, idx) => (
+            <PredictionCard key={prediction.droneId} prediction={prediction} delay={idx * 0.05} />
+          ))
+        )}
       </div>
     </div>
   );
