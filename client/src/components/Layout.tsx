@@ -1,5 +1,5 @@
 import { Outlet, NavLink } from 'react-router-dom';
-import { Activity, Plane, Map, FileText, BarChart3, Radio } from 'lucide-react';
+import { Activity, Plane, Map, FileText, BarChart3, Radio, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const Layout = () => {
@@ -9,13 +9,13 @@ const Layout = () => {
       <motion.aside
         initial={{ x: -100, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        className="w-64 glass-panel border-r border-concrete-700/50 p-6 flex flex-col"
+        className="w-64 glass-panel border-r border-concrete-700/50 p-6 flex flex-col h-screen sticky top-0"
       >
         <div className="mb-12">
           <div className="flex items-center gap-3 mb-2">
             <Radio className="w-8 h-8 text-tactical-500 animate-pulse" />
             <h1 className="text-xl font-display text-tactical-500 tracking-wider text-glow-tactical">
-              TACTICAL OPS
+              Garud Netram
             </h1>
           </div>
           <div className="text-xs text-concrete-400 font-display tracking-widest">
@@ -27,6 +27,7 @@ const Layout = () => {
           <NavItem to="/dashboard" icon={Activity} label="Dashboard" />
           <NavItem to="/fleet" icon={Plane} label="Fleet" />
           <NavItem to="/missions" icon={Map} label="Missions" />
+          <NavItem to="/maintenance" icon={TrendingUp} label="AI Maintenance" />
           <NavItem to="/surveys" icon={FileText} label="Surveys" />
           <NavItem to="/analytics" icon={BarChart3} label="Analytics" />
         </nav>
@@ -43,7 +44,7 @@ const Layout = () => {
       </motion.aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 h-screen overflow-auto">
         <Outlet />
       </main>
     </div>
