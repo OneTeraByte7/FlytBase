@@ -6,7 +6,12 @@ class ApiService {
   // Drones
   async getDrones(): Promise<Drone[]> {
     const res = await fetch(`${API_BASE}/drones`);
-    return res.json();
+    const data = await res.json().catch(() => null);
+    if (!Array.isArray(data)) {
+      console.error('getDrones: expected array, got', data);
+      return [];
+    }
+    return data;
   }
 
   async getDrone(id: string): Promise<Drone> {
@@ -26,7 +31,12 @@ class ApiService {
   // Missions
   async getMissions(): Promise<Mission[]> {
     const res = await fetch(`${API_BASE}/missions`);
-    return res.json();
+    const data = await res.json().catch(() => null);
+    if (!Array.isArray(data)) {
+      console.error('getMissions: expected array, got', data);
+      return [];
+    }
+    return data;
   }
 
   async getMission(id: string): Promise<Mission> {
@@ -80,8 +90,14 @@ class ApiService {
   // Surveys
   async getSurveys(filters?: Record<string, string>): Promise<Survey[]> {
     const params = new URLSearchParams(filters);
-    const res = await fetch(`${API_BASE}/surveys?${params}`);
-    return res.json();
+    const url = `${API_BASE}/surveys${params ? `?${params}` : ''}`;
+    const res = await fetch(url);
+    const data = await res.json().catch(() => null);
+    if (!Array.isArray(data)) {
+      console.error('getSurveys: expected array, got', data);
+      return [];
+    }
+    return data;
   }
 
   async getSurvey(id: string): Promise<Survey> {
@@ -103,7 +119,12 @@ class ApiService {
   // Machine Learning
   async getPredictiveMaintenance(): Promise<any> {
     const res = await fetch(`${API_BASE}/ml/predictive-maintenance`);
-    return res.json();
+    const data = await res.json().catch(() => null);
+    if (!data) {
+      console.error('getPredictiveMaintenance: unexpected response', data);
+      return null;
+    }
+    return data;
   }
 
   async getFlightOptimization(area: any, overlap: number, coverageRequirement?: string): Promise<any> {
