@@ -1,4 +1,5 @@
 # Garud Netram — Drone Survey Management (Demo)
+![alt text](banner.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D16-brightgreen)](https://nodejs.org/)
@@ -21,6 +22,25 @@ Features
 - Predictive maintenance heuristics (demo ML module)
 - Real-time mission updates via WebSocket
 
+MVP — Minimum Viable Product ✅
+
+Implemented (core):
+
+- Fleet management: list, view, and update drones (status, battery, location).
+- Mission lifecycle: create, start, pause, resume, abort, and delete missions with WebSocket progress updates.
+- Survey ingestion: store survey metadata and compute coverage/distance analytics.
+- Persistence: Postgres (Supabase) integration with `server/services/db.js` and `server/supabase_schema.sql` seeds.
+- Predictive maintenance: lightweight heuristics returning per-drone scores and recommendations.
+- API & client: React + Vite frontend with routes for Dashboard, Missions, Mission Detail, and Predictive Maintenance.
+
+Planned / MVP-adjacent (next priorities):
+
+- Migrations & seed runner: automated script to apply `supabase_schema.sql` on startup.
+- Authentication & RBAC: protect APIs and enable operator roles (JWT or Supabase Auth).
+- ML improvements: upgrade heuristics with telemetry-driven models and unit tests.
+- CI / CD: GitHub Actions or other pipeline to run tests and deploy client/server.
+- UX polish: clearer mission creation UX, map drawing tools, and mobile-friendly UI improvements.
+
 What this project is about 🚁
 --------------------------------
 Garud Netram is a demo Command Center for drone survey operations. It provides an operator-facing UI to:
@@ -39,120 +59,120 @@ How it was built 🛠️
 Full API Examples (bash/curl) 🧭
 --------------------------------
 Replace `API_URL` with your backend base, e.g. `http://localhost:5000/api`.
+API Endpoints (overview) 🧭
 
-List drones
-```bash
-API_URL=http://localhost:5000/api
-curl -s "$API_URL/drones" | jq '.'
-```
+Below are the main API endpoints with ready-to-run `curl` examples. Replace `API_URL` with your backend base (e.g. `http://localhost:5000/api`).
 
-Get drone detail
-```bash
-curl -s "$API_URL/drones/DRN-001" | jq '.'
-```
+- Drones 📡
 
-Update drone status
-```bash
-curl -s -X PATCH "$API_URL/drones/DRN-001" -H 'Content-Type: application/json' -d '{"status":"in-mission"}' | jq '.'
-```
+  - List all drones
+  ```bash
+  curl -s "$API_URL/drones" | jq '.'
+  ```
 
-List missions
-```bash
-curl -s "$API_URL/missions" | jq '.'
-```
+  - Get a drone
+  ```bash
+  curl -s "$API_URL/drones/DRN-001" | jq '.'
+  ```
 
-Get mission detail
-```bash
-curl -s "$API_URL/missions/MIS-001" | jq '.'
-```
+  - Update drone (status / battery / location)
+  ```bash
+  curl -s -X PATCH "$API_URL/drones/DRN-001" \
+    -H 'Content-Type: application/json' \
+    -d '{"status":"in-mission","battery":78,"location":{"lat":40.7128,"lng":-74.0060}}' | jq '.'
+  ```
 
-Create mission (example payload)
-```bash
-cat <<EOF > mission.json
-{
-  "name": "Infra Inspect",
-  "droneId": "DRN-002",
-  "pattern": "crosshatch",
-  "altitude": 120,
-  "speed": 45,
-  "overlap": 75,
-  "area": { "center": { "lat": 40.7128, "lng": -74.0060 }, "bounds": [] },
-  "parameters": { "photoInterval": 2, "videoQuality": "4K", "sensors": ["RGB","Thermal"] }
-}
-EOF
+- Missions 🚁
 
-curl -s -X POST "$API_URL/missions" -H 'Content-Type: application/json' -d @mission.json | jq '.'
-```
+  - List missions
+  ```bash
+  curl -s "$API_URL/missions" | jq '.'
+  ```
 
-Start / Pause / Resume / Abort mission
-```bash
-curl -s -X POST "$API_URL/missions/MIS-001/start" | jq '.'
-curl -s -X POST "$API_URL/missions/MIS-001/pause" | jq '.'
-curl -s -X POST "$API_URL/missions/MIS-001/resume" | jq '.'
-curl -s -X POST "$API_URL/missions/MIS-001/abort" | jq '.'
-```
+  - Get mission detail
+  ```bash
+  curl -s "$API_URL/missions/MIS-001" | jq '.'
+  ```
 
-List surveys
-```bash
-curl -s "$API_URL/surveys" | jq '.'
-```
+  - Create mission (example payload)
+  ```bash
+  cat <<EOF > mission.json
+  {
+    "name": "Infra Inspect",
+    "droneId": "DRN-002",
+    "pattern": "crosshatch",
+    "altitude": 120,
+    "speed": 45,
+    "overlap": 75,
+    "area": { "center": { "lat": 40.7128, "lng": -74.0060 }, "bounds": [] },
+    "parameters": { "photoInterval": 2, "videoQuality": "4K", "sensors": ["RGB","Thermal"] }
+  }
+  EOF
 
-Get analytics
-```bash
-curl -s "$API_URL/analytics" | jq '.'
-```
+  curl -s -X POST "$API_URL/missions" -H 'Content-Type: application/json' -d @mission.json | jq '.'
+  ```
 
-Predictive maintenance
-```bash
-curl -s "$API_URL/ml/predictive-maintenance" | jq '.'
-```
+  - Start / Pause / Resume / Abort mission
+  ```bash
+  curl -s -X POST "$API_URL/missions/MIS-001/start" | jq '.'
+  curl -s -X POST "$API_URL/missions/MIS-001/pause" | jq '.'
+  curl -s -X POST "$API_URL/missions/MIS-001/resume" | jq '.'
+  curl -s -X POST "$API_URL/missions/MIS-001/abort" | jq '.'
+  ```
 
-WebSocket (quick test)
-```bash
-# Use websocat or any ws client
-websocat ws://localhost:5000
-```
+  - Delete mission
+  ```bash
+  curl -s -X DELETE "$API_URL/missions/MIS-001" -v
+  ```
 
-Prerequisites
-- Node.js 16+ and npm
-- (Optional) Docker & Docker Compose
-- (Optional) Supabase project or Postgres database if you want persistence
+- Surveys 🗺️
 
-Quick start (local, development)
+  - List surveys (optionally filter by site)
+  ```bash
+  curl -s "$API_URL/surveys" | jq '.'
+  curl -s "$API_URL/surveys?site=San%20Francisco%20HQ" | jq '.'
+  ```
 
-1) Backend
+  - Get survey
+  ```bash
+  curl -s "$API_URL/surveys/SURV-001" | jq '.'
+  ```
 
-```bash
-cd server
-npm install
-# Create a .env file in server/ with SUPABASE_CONNECTION_STRING or DATABASE_URL if using Postgres
-# Then run the server (dev)
-npm run start
-# Server listens on $PORT (default 5000)
-```
+- Analytics & ML 📊
 
-2) Frontend (dev)
+  - Get aggregated analytics
+  ```bash
+  curl -s "$API_URL/analytics" | jq '.'
+  ```
 
-```bash
-cd client
-npm install
-npm run dev
-# Frontend dev server runs on http://localhost:3000 by default
-```
+  - Fleet health
+  ```bash
+  curl -s "$API_URL/analytics/fleet-health" | jq '.'
+  ```
 
-Environment variables
+  - Predictive maintenance (fleet)
+  ```bash
+  curl -s "$API_URL/ml/predictive-maintenance" | jq '.'
+  ```
 
-- Frontend (`client`):
-  - `VITE_API_URL` — base API URL (e.g. `http://localhost:5000/api`)
-  - `VITE_WS_URL` — websocket URL (e.g. `ws://localhost:5000`)
+  - Predictive maintenance (single drone)
+  ```bash
+  curl -s "$API_URL/ml/predictive-maintenance/DRN-001" | jq '.'
+  ```
 
-- Backend (`server`):
-  - `PORT` — port to listen on (default 5000)
-  - `SUPABASE_CONNECTION_STRING` or `DATABASE_URL` — Postgres connection string when using Supabase
-  - `SUPABASE_URL` and `SUPABASE_ANON_KEY` are optional if you integrate Supabase client-side
+  - Flight optimization (POST)
+  ```bash
+  cat <<EOF > area.json
+  { "center": { "lat": 40.7128, "lng": -74.0060 }, "bounds": [] }
+  EOF
 
-Database (Supabase/Postgres)
-- A provisioning SQL file is included: [server/supabase_schema.sql](server/supabase_schema.sql). Run it in the Supabase SQL editor or against your Postgres instance.
+  curl -s -X POST "$API_URL/ml/flight-optimization" -H 'Content-Type: application/json' -d '{"area":$(cat area.json),"overlap":75,"coverageRequirement":"high"}' | jq '.'
+  ```
+
+  - Compare user parameters with optimal
+  ```bash
+  curl -s -X POST "$API_URL/ml/flight-optimization/compare" -H 'Content-Type: application/json' -d '{"userParams":{"altitude":120,"speed":45},"area":$(cat area.json),"overlap":75}' | jq '.'
+  ```
 
 API Endpoints (overview)
 - GET `/api/drones` — list drones
