@@ -60,8 +60,23 @@ const MissionDetail = () => {
     </div>;
   }
 
-  const center: [number, number] = [mission.area.center.lat, mission.area.center.lng];
-  const waypoints: [number, number][] = mission.waypoints.map(w => [w.lat, w.lng]);
+  // Safely resolve area center and waypoints (handle DB shapes and missing fields)
+  const missionWithLegacyArea = mission as Mission & { area_json?: Mission['area'] | null };
+  const resolvedArea = missionWithLegacyArea.area || missionWithLegacyArea.area_json || null;
+  const center: [number, number] = resolvedArea && resolvedArea.center && resolvedArea.center.lat !== undefined
+    ? [resolvedArea.center.lat, resolvedArea.center.lng]
+    : (Array.isArray(mission.waypoints) && mission.waypoints.length > 0
+      ? [mission.waypoints[0].lat || 0, mission.waypoints[0].lng || 0]
+      : [0, 0]);
+
+  let waypoints: [number, number][] = [];
+  try {
+    const rawWps = mission.waypoints || mission.waypoints_json || [];
+    const wpArray = typeof rawWps === 'string' ? JSON.parse(rawWps) : rawWps;
+    if (Array.isArray(wpArray)) waypoints = wpArray.map((w: any) => [w.lat || 0, w.lng || 0]);
+  } catch (e) {
+    waypoints = [];
+  }
 
   return (
     <div className="p-8">
@@ -92,9 +107,9 @@ const MissionDetail = () => {
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
               {waypoints.length > 0 && <Polyline positions={waypoints} color="#22c55e" weight={3} opacity={0.7} />}
-              {mission.waypoints.map((wp, idx) => (
-                <Marker key={idx} position={[wp.lat, wp.lng]}>
-                  <Popup>Waypoint {idx + 1}<br />Alt: {wp.alt}m</Popup>
+              {Array.isArray(mission.waypoints) && mission.waypoints.map((wp, idx) => (
+                <Marker key={idx} position={[wp.lat || 0, wp.lng || 0]}>
+                  <Popup>Waypoint {idx + 1}<br />Alt: {wp.alt || 0}m</Popup>
                 </Marker>
               ))}
             </MapContainer>
@@ -164,7 +179,10 @@ const MissionDetail = () => {
                     <span className="font-display text-tactical-400">{drone.battery}%</span>
                   </div>
                 </div>
-                <div><div className="text-xs text-concrete-500 mb-1">Location</div><div className="font-display text-concrete-200 text-xs">{drone.location.lat.toFixed(4)}, {drone.location.lng.toFixed(4)}</div></div>
+                <div>
+                  <div className="text-xs text-concrete-500 mb-1">Location</div>
+                  <div className="font-display text-concrete-200 text-xs">{drone.location && typeof drone.location.lat === 'number' ? `${drone.location.lat.toFixed(4)}, ${drone.location.lng.toFixed(4)}` : 'Unknown'}</div>
+                </div>
               </div>
             </motion.div>
           )}

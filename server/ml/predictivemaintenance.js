@@ -200,9 +200,9 @@ class MaintenancePredictor {
         nextServiceDate: new Date(Date.now() + daysUntilMaintenance * 24 * 60 * 60 * 1000).toISOString(),
         recommendations,
         metrics: {
-          flightHours: drone.flightHours,
-          batteryHealth: drone.battery,
-          daysSinceMaintenance
+          flightHours: features.flightHours,
+          batteryHealth: features.batteryHealth,
+          daysSinceMaintenance: lastMaintenanceDays
         }
       };
     }).sort((a, b) => b.maintenanceScore - a.maintenanceScore); // Sort by urgency

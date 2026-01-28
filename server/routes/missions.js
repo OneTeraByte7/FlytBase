@@ -10,7 +10,25 @@ const router = express.Router();
 router.get('/', async (req, res) => {
   try {
     const missions = await fetchMissions();
-    res.json(missions);
+    // map DB snake_case to client camelCase
+    const mapped = missions.map(m => ({
+      id: m.id,
+      name: m.name,
+      droneId: m.drone_id,
+      status: m.status,
+      progress: Number(m.progress) || 0,
+      pattern: m.pattern,
+      area: m.area || m.area_json || null,
+      altitude: m.altitude || m.alt,
+      speed: Number(m.speed) || 0,
+      overlap: Number(m.overlap) || 0,
+      estimatedDuration: Number(m.estimated_duration) || m.estimatedDuration || 0,
+      elapsedTime: Number(m.elapsed_time) || m.elapsedTime || 0,
+      waypoints: m.waypoints || m.waypoints_json || [],
+      startTime: m.start_time ? new Date(m.start_time).toISOString() : m.startTime || null,
+      parameters: m.parameters || m.params || {}
+    }));
+    res.json(mapped);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch missions' });
@@ -20,8 +38,25 @@ router.get('/', async (req, res) => {
 // Get single mission
 router.get('/:id', async (req, res) => {
   try {
-    const mission = await getMissionById(req.params.id);
-    if (!mission) return res.status(404).json({ error: 'Mission not found' });
+    const m = await getMissionById(req.params.id);
+    if (!m) return res.status(404).json({ error: 'Mission not found' });
+    const mission = {
+      id: m.id,
+      name: m.name,
+      droneId: m.drone_id,
+      status: m.status,
+      progress: Number(m.progress) || 0,
+      pattern: m.pattern,
+      area: m.area || m.area_json || null,
+      altitude: m.altitude || m.alt,
+      speed: Number(m.speed) || 0,
+      overlap: Number(m.overlap) || 0,
+      estimatedDuration: Number(m.estimated_duration) || m.estimatedDuration || 0,
+      elapsedTime: Number(m.elapsed_time) || m.elapsedTime || 0,
+      waypoints: m.waypoints || m.waypoints_json || [],
+      startTime: m.start_time ? new Date(m.start_time).toISOString() : m.startTime || null,
+      parameters: m.parameters || m.params || {}
+    };
     res.json(mission);
   } catch (err) {
     console.error(err);
@@ -62,8 +97,27 @@ router.post('/', async (req, res) => {
     // mark drone as in-mission
     await updateDrone(droneId, { status: 'in-mission' });
 
-    broadcast({ type: 'MISSION_CREATED', data: created });
-    res.status(201).json(created);
+    // map created mission row to client shape
+    const createdMapped = {
+      id: created.id,
+      name: created.name,
+      droneId: created.drone_id,
+      status: created.status,
+      progress: Number(created.progress) || 0,
+      pattern: created.pattern,
+      area: created.area || created.area_json || mission.area,
+      altitude: created.altitude || created.alt,
+      speed: Number(created.speed) || mission.speed,
+      overlap: Number(created.overlap) || mission.overlap,
+      estimatedDuration: Number(created.estimated_duration) || mission.estimatedDuration,
+      elapsedTime: Number(created.elapsed_time) || 0,
+      waypoints: created.waypoints || mission.waypoints,
+      startTime: created.start_time ? new Date(created.start_time).toISOString() : mission.startTime,
+      parameters: created.parameters || mission.parameters
+    };
+
+    broadcast({ type: 'MISSION_CREATED', data: createdMapped });
+    res.status(201).json(createdMapped);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to create mission' });
@@ -77,9 +131,27 @@ router.post('/:id/start', async (req, res) => {
     if (!mission) return res.status(404).json({ error: 'Mission not found' });
 
     const updated = await updateMission(req.params.id, { status: 'in-progress', start_time: new Date().toISOString() });
-    broadcast({ type: 'MISSION_STARTED', data: updated });
+    const mapped = {
+      id: updated.id,
+      name: updated.name,
+      droneId: updated.drone_id,
+      status: updated.status,
+      progress: Number(updated.progress) || 0,
+      pattern: updated.pattern,
+      area: updated.area || updated.area_json || null,
+      altitude: updated.altitude || updated.alt,
+      speed: Number(updated.speed) || 0,
+      overlap: Number(updated.overlap) || 0,
+      estimatedDuration: Number(updated.estimated_duration) || updated.estimatedDuration || 0,
+      elapsedTime: Number(updated.elapsed_time) || updated.elapsedTime || 0,
+      waypoints: updated.waypoints || updated.waypoints_json || [],
+      startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime || null,
+      parameters: updated.parameters || updated.params || {}
+    };
+
+    broadcast({ type: 'MISSION_STARTED', data: mapped });
     simulateMissionProgress(updated);
-    res.json(updated);
+    res.json(mapped);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to start mission' });
@@ -92,8 +164,9 @@ router.post('/:id/pause', async (req, res) => {
     const mission = await getMissionById(req.params.id);
     if (!mission) return res.status(404).json({ error: 'Mission not found' });
     const updated = await updateMission(req.params.id, { status: 'paused' });
-    broadcast({ type: 'MISSION_PAUSED', data: updated });
-    res.json(updated);
+    const mapped = { ...updated, startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime };
+    broadcast({ type: 'MISSION_PAUSED', data: mapped });
+    res.json(mapped);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to pause mission' });
@@ -106,9 +179,10 @@ router.post('/:id/resume', async (req, res) => {
     const mission = await getMissionById(req.params.id);
     if (!mission) return res.status(404).json({ error: 'Mission not found' });
     const updated = await updateMission(req.params.id, { status: 'in-progress' });
-    broadcast({ type: 'MISSION_RESUMED', data: updated });
+    const mapped = { ...updated, startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime };
+    broadcast({ type: 'MISSION_RESUMED', data: mapped });
     simulateMissionProgress(updated);
-    res.json(updated);
+    res.json(mapped);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to resume mission' });
@@ -123,8 +197,9 @@ router.post('/:id/abort', async (req, res) => {
     const updated = await updateMission(req.params.id, { status: 'aborted' });
     // mark drone available
     await updateDrone(updated.drone_id, { status: 'available' });
-    broadcast({ type: 'MISSION_ABORTED', data: updated });
-    res.json(updated);
+    const mapped = { ...updated, startTime: updated.start_time ? new Date(updated.start_time).toISOString() : updated.startTime };
+    broadcast({ type: 'MISSION_ABORTED', data: mapped });
+    res.json(mapped);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to abort mission' });

@@ -52,6 +52,60 @@ export async function getMissionById(id) {
 export async function createMission(mission) {
   const sql = `INSERT INTO missions(id, name, drone_id, status, progress, pattern, area, altitude, speed, overlap, estimated_duration, elapsed_time, waypoints, start_time, parameters)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`;
+
+  // Normalize JSON/JSONB fields to avoid double-encoding issues
+  let areaVal = null;
+  if (mission.area !== undefined && mission.area !== null) {
+    if (typeof mission.area === 'string') {
+      try {
+        const parsed = JSON.parse(mission.area);
+        areaVal = JSON.stringify(parsed);
+      } catch (e) {
+        areaVal = mission.area;
+      }
+    } else if (typeof mission.area === 'object') {
+      areaVal = JSON.stringify(mission.area);
+    } else {
+      areaVal = mission.area;
+    }
+  }
+
+  let waypointsVal = null;
+  if (mission.waypoints !== undefined && mission.waypoints !== null) {
+    if (typeof mission.waypoints === 'string') {
+      try {
+        let parsed = JSON.parse(mission.waypoints);
+        if (Array.isArray(parsed)) parsed = parsed.map(el => (typeof el === 'string' ? JSON.parse(el) : el));
+        waypointsVal = JSON.stringify(parsed);
+      } catch (e) {
+        waypointsVal = mission.waypoints;
+      }
+    } else if (Array.isArray(mission.waypoints)) {
+      const arr = mission.waypoints.map(el => (typeof el === 'string' ? JSON.parse(el) : el));
+      waypointsVal = JSON.stringify(arr);
+    } else {
+      waypointsVal = mission.waypoints;
+    }
+  }
+
+  let paramsVal = null;
+  if (mission.parameters !== undefined && mission.parameters !== null) {
+    if (typeof mission.parameters === 'string') {
+      try {
+        const parsed = JSON.parse(mission.parameters);
+        paramsVal = JSON.stringify(parsed);
+      } catch (e) {
+        paramsVal = mission.parameters;
+      }
+    } else if (typeof mission.parameters === 'object') {
+      paramsVal = JSON.stringify(mission.parameters);
+    } else {
+      paramsVal = mission.parameters;
+    }
+  }
+
+  const startTimeVal = mission.startTime || null;
+
   const values = [
     mission.id,
     mission.name,
@@ -59,16 +113,17 @@ export async function createMission(mission) {
     mission.status,
     mission.progress,
     mission.pattern,
-    mission.area,
+    areaVal,
     mission.altitude,
     mission.speed,
     mission.overlap,
     mission.estimatedDuration,
     mission.elapsedTime,
-    mission.waypoints,
-    mission.startTime,
-    mission.parameters
+    waypointsVal,
+    startTimeVal,
+    paramsVal
   ];
+
   const res = await query(sql, values);
   return res.rows[0];
 }
@@ -77,13 +132,27 @@ export async function updateMission(id, fields) {
   const keys = Object.keys(fields);
   if (keys.length === 0) return getMissionById(id);
   const set = keys.map((k, i) => `${k} = $${i + 2}`).join(', ');
-  const values = [id, ...keys.map(k => fields[k])];
+  // Normalize values to avoid accidental concatenation/string issues
+  const normalize = (v) => {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+      // if numeric string, return Number
+      if (!Number.isNaN(Number(v)) && v.trim() !== '') return Number(v);
+      return v;
+    }
+    if (typeof v === 'object') return JSON.stringify(v);
+    return v;
+  };
+  const values = [id, ...keys.map(k => normalize(fields[k]))];
   const sql = `UPDATE missions SET ${set} WHERE id = $1 RETURNING *`;
   const res = await query(sql, values);
   return res.rows[0];
 }
 
 export async function deleteMission(id) {
+  // Remove dependent surveys first to satisfy FK constraints
+  await query('DELETE FROM surveys WHERE mission_id = $1', [id]);
   await query('DELETE FROM missions WHERE id = $1', [id]);
 }
 

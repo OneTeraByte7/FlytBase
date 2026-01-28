@@ -29,12 +29,15 @@ export interface Mission {
     center: { lat: number; lng: number };
     bounds: { lat: number; lng: number }[];
   };
+  // DB-backed variants sometimes use stringified JSON or snake_case names
+  area_json?: any;
   altitude: number;
   speed: number;
   overlap: number;
   estimatedDuration: number;
   elapsedTime: number;
-  waypoints: Location[];
+  waypoints: Location[] | any[] | string;
+  waypoints_json?: any;
   startTime: string | null;
   parameters: {
     photoInterval: number;
