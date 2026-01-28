@@ -220,6 +220,12 @@ cd client && npm run dev
 cat server/supabase_schema.sql
 ```
 
+Local dev URLs
+
+- Frontend (Vite dev server): `http://localhost:5173`
+- Backend API (example): `http://localhost:5000/api`
+
+
 Contributing
 - Feel free to open issues or PRs. Suggested improvements:
   - Add migrations and seed runner (node script)
