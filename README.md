@@ -1,4 +1,4 @@
- # Garud Netram — Drone Survey Management (Demo)
+ # Garud Netram — Drone Survey Management
 ![alt text](banner.png)
  Lightweight demo for scheduling, running, and analyzing drone missions and surveys.
 
