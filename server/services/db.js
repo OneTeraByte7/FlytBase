@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import dns from 'dns/promises';
 
 const connectionString = process.env.SUPABASE_CONNECTION_STRING || process.env.DATABASE_URL;
 
@@ -6,15 +7,47 @@ if (!connectionString) {
   console.warn('No SUPABASE_CONNECTION_STRING or DATABASE_URL found in env; DB calls will fail.');
 }
 
-export const pool = new Pool({ connectionString });
+function createPool(connStr) {
+  return new Pool({ connectionString: connStr });
+}
 
+export let pool = createPool(connectionString);
+
+// Execute a query, with a fallback that tries an IPv4 address if the host is only reachable via IPv6
 export async function query(text, params) {
-  const client = await pool.connect();
   try {
-    const res = await client.query(text, params);
-    return res;
-  } finally {
-    client.release();
+    const client = await pool.connect();
+    try {
+      const res = await client.query(text, params);
+      return res;
+    } finally {
+      client.release();
+    }
+  } catch (err) {
+    // If the environment can't reach the DB over IPv6, try resolving an IPv4 address and retry once
+    if (err && err.code === 'ENETUNREACH' && connectionString) {
+      try {
+        const url = new URL(connectionString);
+        const host = url.hostname;
+        const lookup = await dns.lookup(host, { family: 4 });
+        if (lookup && lookup.address) {
+          url.hostname = lookup.address;
+          const altConn = url.toString();
+          const altPool = createPool(altConn);
+          const client2 = await altPool.connect();
+          try {
+            const res2 = await client2.query(text, params);
+            return res2;
+          } finally {
+            client2.release();
+            await altPool.end();
+          }
+        }
+      } catch (fallbackErr) {
+        console.error('IPv4 fallback failed:', fallbackErr);
+      }
+    }
+    throw err;
   }
 }
 
