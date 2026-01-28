@@ -1,5 +1,5 @@
 import express from 'express';
-import { fetchDrones, fetchMissions, fetchSurveys } from '../data/store.js';
+import { fetchDrones, fetchMissions, fetchSurveys } from '../services/store.js';
 
 const router = express.Router();
 

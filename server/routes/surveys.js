@@ -1,5 +1,5 @@
 import express from 'express';
-import { fetchSurveys, fetchSurveyById } from '../data/store.js';
+import { fetchSurveys, fetchSurveyById } from '../services/store.js';
 
 const router = express.Router();
 
