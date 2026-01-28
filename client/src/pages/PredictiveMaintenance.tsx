@@ -54,10 +54,12 @@ const PredictiveMaintenance = () => {
   const loadPredictions = async () => {
     try {
       const data = await api.getPredictiveMaintenance();
-      setPredictions(data.predictions);
-      setStatistics(data.statistics);
+      setPredictions(Array.isArray(data?.predictions) ? data.predictions : []);
+      setStatistics(data?.statistics ?? null);
     } catch (error) {
       console.error('Failed to load predictions:', error);
+      setPredictions([]);
+      setStatistics(null);
     } finally {
       setLoading(false);
     }
