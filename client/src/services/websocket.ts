@@ -9,6 +9,8 @@ class WebSocketService {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = import.meta.env.VITE_WS_URL || `${protocol}//${window.location.hostname}:5000`;
 
+    console.log('Connecting WebSocket to', wsUrl);
+
     try {
       this.ws = new WebSocket(wsUrl);
 
@@ -29,13 +31,17 @@ class WebSocketService {
         }
       };
 
-      this.ws.onclose = () => {
-        console.log('WebSocket disconnected');
+      this.ws.onclose = (ev) => {
+        console.log('WebSocket disconnected', { code: (ev as CloseEvent).code, reason: (ev as CloseEvent).reason });
         this.reconnect();
       };
 
       this.ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
+        try {
+          console.error('WebSocket error event:', error, { readyState: this.ws?.readyState });
+        } catch (e) {
+          console.error('WebSocket error (could not stringify):', e);
+        }
       };
     } catch (error) {
       console.error('Failed to connect WebSocket:', error);

@@ -13,6 +13,10 @@ function createPool(connStr) {
 
 export let pool = createPool(connectionString);
 
+// Supabase REST config: prefer `SUPABASE_KEY`, fall back to `SUPABASE_ANON_KEY` if available
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || null;
+
 // Execute a query, with a fallback that tries an IPv4 address if the host is only reachable via IPv6
 export async function query(text, params) {
   try {
@@ -61,8 +65,6 @@ export async function getDrones() {
   } catch (err) {
     console.warn('DB query failed for getDrones(), attempting REST fallback:', err.code || err.message);
     // REST fallback via Supabase REST API
-    const SUPABASE_URL = process.env.SUPABASE_URL;
-    const SUPABASE_KEY = process.env.SUPABASE_KEY;
     if (SUPABASE_URL && SUPABASE_KEY) {
       const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/drones?select=*`;
       const res = await fetch(url, {
@@ -87,8 +89,6 @@ export async function getDroneById(id) {
     return res.rows[0];
   } catch (err) {
     console.warn('DB query failed for getDroneById(), attempting REST fallback:', err.code || err.message);
-    const SUPABASE_URL = process.env.SUPABASE_URL;
-    const SUPABASE_KEY = process.env.SUPABASE_KEY;
     if (SUPABASE_URL && SUPABASE_KEY) {
       const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/drones?id=eq.${encodeURIComponent(id)}&select=*`;
       const res = await fetch(url, {
@@ -123,8 +123,6 @@ export async function getMissions() {
     return res.rows;
   } catch (err) {
     console.warn('DB query failed for getMissions(), attempting REST fallback:', err.code || err.message);
-    const SUPABASE_URL = process.env.SUPABASE_URL;
-    const SUPABASE_KEY = process.env.SUPABASE_KEY;
     if (SUPABASE_URL && SUPABASE_KEY) {
       const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/missions?select=*`;
       const res = await fetch(url, {
@@ -148,8 +146,6 @@ export async function getMissionById(id) {
     return res.rows[0];
   } catch (err) {
     console.warn('DB query failed for getMissionById(), attempting REST fallback:', err.code || err.message);
-    const SUPABASE_URL = process.env.SUPABASE_URL;
-    const SUPABASE_KEY = process.env.SUPABASE_KEY;
     if (SUPABASE_URL && SUPABASE_KEY) {
       const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/missions?id=eq.${encodeURIComponent(id)}&select=*`;
       const res = await fetch(url, {
@@ -281,8 +277,6 @@ export async function getSurveys() {
     return res.rows;
   } catch (err) {
     console.warn('DB query failed for getSurveys(), attempting REST fallback:', err.code || err.message);
-    const SUPABASE_URL = process.env.SUPABASE_URL;
-    const SUPABASE_KEY = process.env.SUPABASE_KEY;
     if (SUPABASE_URL && SUPABASE_KEY) {
       const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/surveys?select=*`;
       const res = await fetch(url, {
@@ -306,8 +300,6 @@ export async function getSurveyById(id) {
     return res.rows[0];
   } catch (err) {
     console.warn('DB query failed for getSurveyById(), attempting REST fallback:', err.code || err.message);
-    const SUPABASE_URL = process.env.SUPABASE_URL;
-    const SUPABASE_KEY = process.env.SUPABASE_KEY;
     if (SUPABASE_URL && SUPABASE_KEY) {
       const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/surveys?id=eq.${encodeURIComponent(id)}&select=*`;
       const res = await fetch(url, {

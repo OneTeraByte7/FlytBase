@@ -6,9 +6,15 @@ class ApiService {
   // Drones
   async getDrones(): Promise<Drone[]> {
     const res = await fetch(`${API_BASE}/drones`);
-    const data = await res.json().catch(() => null);
+    let data = null as any;
+    try {
+      data = await res.json();
+    } catch (e) {
+      console.error('getDrones: failed to parse JSON', e);
+      return [];
+    }
     if (!Array.isArray(data)) {
-      console.error('getDrones: expected array, got', data);
+      console.error('getDrones: expected array, status:', res.status, 'body:', data);
       return [];
     }
     return data;
@@ -31,9 +37,15 @@ class ApiService {
   // Missions
   async getMissions(): Promise<Mission[]> {
     const res = await fetch(`${API_BASE}/missions`);
-    const data = await res.json().catch(() => null);
+    let data = null as any;
+    try {
+      data = await res.json();
+    } catch (e) {
+      console.error('getMissions: failed to parse JSON', e);
+      return [];
+    }
     if (!Array.isArray(data)) {
-      console.error('getMissions: expected array, got', data);
+      console.error('getMissions: expected array, status:', res.status, 'body:', data);
       return [];
     }
     return data;
@@ -108,10 +120,16 @@ class ApiService {
   // Analytics
   async getAnalytics(): Promise<Analytics> {
     const res = await fetch(`${API_BASE}/analytics`);
-    const data = await res.json().catch(() => null);
+    let data = null as any;
+    try {
+      data = await res.json();
+    } catch (e) {
+      console.error('getAnalytics: failed to parse JSON', e);
+      return null as any;
+    }
     // Expect an object with fleet/missions/surveys
     if (!data || typeof data !== 'object' || !data.fleet) {
-      console.error('getAnalytics: unexpected response', data);
+      console.error('getAnalytics: unexpected response, status:', res.status, 'body:', data);
       return null as any;
     }
     return data;
