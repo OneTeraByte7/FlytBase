@@ -108,7 +108,13 @@ class ApiService {
   // Analytics
   async getAnalytics(): Promise<Analytics> {
     const res = await fetch(`${API_BASE}/analytics`);
-    return res.json();
+    const data = await res.json().catch(() => null);
+    // Expect an object with fleet/missions/surveys
+    if (!data || typeof data !== 'object' || !data.fleet) {
+      console.error('getAnalytics: unexpected response', data);
+      return null as any;
+    }
+    return data;
   }
 
   async getFleetHealth(): Promise<any[]> {

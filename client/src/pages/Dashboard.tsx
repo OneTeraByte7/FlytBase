@@ -57,6 +57,11 @@ const Dashboard = () => {
 
   const activeMissions = missions.filter(m => m.status === 'in-progress');
 
+  // Safe defaults in case analytics shape is missing fields
+  const fleet = analytics?.fleet ?? { total: 0, available: 0, inMission: 0, charging: 0, maintenance: 0, avgBattery: 0 };
+  const missionsStats = analytics?.missions ?? { active: 0, pending: 0, completed: 0, total: 0 };
+  const surveysStats = analytics?.surveys ?? { completed: 0, totalFlightHours: 0, totalDistance: 0, totalCoverage: 0 };
+
   return (
     <div className="p-8">
       <motion.div
@@ -73,23 +78,23 @@ const Dashboard = () => {
         <MetricCard
           icon={Plane}
           label="Active Drones"
-          value={analytics.fleet.available}
-          total={analytics.fleet.total}
+          value={fleet.available}
+          total={fleet.total}
           color="tactical"
           delay={0}
         />
         <MetricCard
           icon={Activity}
           label="Live Missions"
-          value={analytics.missions.active}
-          total={analytics.missions.total}
+          value={missionsStats.active}
+          total={missionsStats.total}
           color="warning"
           delay={0.1}
         />
         <MetricCard
           icon={MapPin}
           label="Surveys Complete"
-          value={analytics.surveys.completed}
+          value={surveysStats.completed}
           suffix=" ops"
           color="tactical"
           delay={0.2}
@@ -97,7 +102,7 @@ const Dashboard = () => {
         <MetricCard
           icon={Clock}
           label="Flight Hours"
-          value={analytics.surveys.totalFlightHours}
+          value={surveysStats.totalFlightHours}
           suffix=" hrs"
           color="blue"
           delay={0.3}
@@ -177,28 +182,28 @@ const Dashboard = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <StatusBox label="Available" count={analytics.fleet.available} status="available" />
-            <StatusBox label="In Mission" count={analytics.fleet.inMission} status="in-mission" />
-            <StatusBox label="Charging" count={analytics.fleet.charging} status="charging" />
-            <StatusBox label="Maintenance" count={analytics.fleet.maintenance} status="maintenance" />
+            <StatusBox label="Available" count={fleet.available} status="available" />
+            <StatusBox label="In Mission" count={fleet.inMission} status="in-mission" />
+            <StatusBox label="Charging" count={fleet.charging} status="charging" />
+            <StatusBox label="Maintenance" count={fleet.maintenance} status="maintenance" />
           </div>
 
           <div className="glass-panel p-4 border border-concrete-700">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm text-concrete-400">Average Battery</span>
               <span className="text-2xl font-display text-tactical-400">
-                {analytics.fleet.avgBattery}%
+                {fleet.avgBattery}%
               </span>
             </div>
             <div className="relative h-3 bg-concrete-800 rounded-full overflow-hidden">
               <div
                 className="absolute left-0 top-0 h-full bg-gradient-to-r from-tactical-600 to-tactical-400"
-                style={{ width: `${analytics.fleet.avgBattery}%` }}
+                style={{ width: `${fleet.avgBattery}%` }}
               />
             </div>
           </div>
 
-          {analytics.fleet.avgBattery < 40 && (
+          {fleet.avgBattery < 40 && (
             <div className="mt-4 flex items-center gap-2 text-warning-400 text-sm">
               <AlertTriangle className="w-4 h-4" />
               <span className="font-display">Low fleet battery warning</span>
