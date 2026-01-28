@@ -1,6 +1,5 @@
 import { Pool } from 'pg';
 import dns from 'dns/promises';
-import { seed } from '../data/seed.js';
 
 const connectionString = process.env.SUPABASE_CONNECTION_STRING || process.env.DATABASE_URL;
 
@@ -76,9 +75,9 @@ export async function getDrones() {
       if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
       return await res.json();
     }
-    // Both DB and REST failed — return seeded demo data if available to keep the UI functional
-    console.warn('Both DB and REST fallbacks failed for getDrones(), using seeded demo data');
-    return seed.drones || [];
+    // Both DB and REST failed — return empty array to indicate no data available
+    console.warn('Both DB and REST fallbacks failed for getDrones(); returning empty array');
+    return [];
   }
 }
 
@@ -103,8 +102,8 @@ export async function getDroneById(id) {
       const rows = await res.json();
       return rows[0];
     }
-    console.warn('Both DB and REST fallbacks failed for getDroneById(), using seeded demo data');
-    return (seed.drones || []).find(d => d.id === id) || null;
+    console.warn('Both DB and REST fallbacks failed for getDroneById(); returning null');
+    return null;
   }
 }
 
@@ -138,8 +137,8 @@ export async function getMissions() {
       if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
       return await res.json();
     }
-    console.warn('Both DB and REST fallbacks failed for getMissions(), using seeded demo data');
-    return seed.missions || [];
+    console.warn('Both DB and REST fallbacks failed for getMissions(); returning empty array');
+    return [];
   }
 }
 
@@ -164,8 +163,8 @@ export async function getMissionById(id) {
       const rows = await res.json();
       return rows[0];
     }
-    console.warn('Both DB and REST fallbacks failed for getMissionById(), using seeded demo data');
-    return (seed.missions || []).find(m => m.id === id) || null;
+    console.warn('Both DB and REST fallbacks failed for getMissionById(); returning null');
+    return null;
   }
 }
 
@@ -296,8 +295,8 @@ export async function getSurveys() {
       if (!res.ok) throw new Error(`REST fallback failed: ${res.status} ${res.statusText}`);
       return await res.json();
     }
-    console.warn('Both DB and REST fallbacks failed for getSurveys(), using seeded demo data');
-    return seed.surveys || [];
+    console.warn('Both DB and REST fallbacks failed for getSurveys(); returning empty array');
+    return [];
   }
 }
 
@@ -322,7 +321,7 @@ export async function getSurveyById(id) {
       const rows = await res.json();
       return rows[0];
     }
-    console.warn('Both DB and REST fallbacks failed for getSurveyById(), using seeded demo data');
-    return (seed.surveys || []).find(s => s.id === id) || null;
+    console.warn('Both DB and REST fallbacks failed for getSurveyById(); returning null');
+    return null;
   }
 }
