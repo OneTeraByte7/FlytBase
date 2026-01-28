@@ -98,11 +98,17 @@ class MaintenancePredictor {
       });
     }
 
-    const daysSinceMaintenance = Math.floor(
-      (Date.now() - new Date(drone.lastMaintenance).getTime()) / (1000 * 60 * 60 * 24)
-    );
+    // Safely compute days since last maintenance; handle missing/invalid dates
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+    let daysSinceMaintenance = null;
+    if (drone.lastMaintenance) {
+      const lm = new Date(drone.lastMaintenance);
+      if (!isNaN(lm.getTime())) {
+        daysSinceMaintenance = Math.floor((Date.now() - lm.getTime()) / MS_PER_DAY);
+      }
+    }
 
-    if (daysSinceMaintenance > 30) {
+    if (daysSinceMaintenance !== null && daysSinceMaintenance > 30) {
       recommendations.push({
         type: 'routine',
         priority: daysSinceMaintenance > 90 ? 'high' : 'medium',
@@ -120,13 +126,16 @@ class MaintenancePredictor {
 
     // Firmware and sensors
     if (drone.lastFirmwareUpdate) {
-      const fwDays = Math.floor((Date.now() - new Date(drone.lastFirmwareUpdate).getTime()) / (1000 * 60 * 60 * 24));
-      if (fwDays > 60) {
-        recommendations.push({
-          type: 'firmware',
-          priority: 'low',
-          description: 'Firmware update available or overdue — check changelog before updating in-field'
-        });
+      const fu = new Date(drone.lastFirmwareUpdate);
+      if (!isNaN(fu.getTime())) {
+        const fwDays = Math.floor((Date.now() - fu.getTime()) / MS_PER_DAY);
+        if (fwDays > 60) {
+          recommendations.push({
+            type: 'firmware',
+            priority: 'low',
+            description: 'Firmware update available or overdue — check changelog before updating in-field'
+          });
+        }
       }
     }
 
@@ -155,19 +164,28 @@ class MaintenancePredictor {
    */
   analyzeFleet(drones) {
     return drones.map(drone => {
-      const daysSinceMaintenance = Math.floor(
-        (Date.now() - new Date(drone.lastMaintenance).getTime()) / (1000 * 60 * 60 * 24)
-      );
+      const MS_PER_DAY = 1000 * 60 * 60 * 24;
+      let daysSinceMaintenance = null;
+      if (drone.lastMaintenance) {
+        const lm = new Date(drone.lastMaintenance);
+        if (!isNaN(lm.getTime())) {
+          daysSinceMaintenance = Math.floor((Date.now() - lm.getTime()) / MS_PER_DAY);
+        }
+      }
+
+      // If we don't have a valid lastMaintenance, assume a conservative default
+      const lastMaintenanceDays = daysSinceMaintenance !== null ? daysSinceMaintenance : 90;
 
       const features = {
-        flightHours: drone.flightHours,
-        batteryHealth: drone.battery,
-        lastMaintenanceDays: daysSinceMaintenance
+        flightHours: Number(drone.flightHours) || 0,
+        batteryHealth: Number(drone.battery) || 100,
+        lastMaintenanceDays: Number(lastMaintenanceDays)
       };
 
       const score = this.predict(features);
       const risk = this.getRiskLevel(score);
-      const daysUntilMaintenance = this.predictDaysUntilMaintenance(score);
+      let daysUntilMaintenance = this.predictDaysUntilMaintenance(score);
+      if (!Number.isFinite(daysUntilMaintenance) || daysUntilMaintenance < 0) daysUntilMaintenance = 0;
       const recommendations = this.getRecommendations(drone, score);
 
       return {
